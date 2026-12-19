@@ -25,10 +25,10 @@
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-3 h-3 rounded-full bg-emerald-400 pulse-dot" id="connDot"></div>
+        <div class="w-3 h-3 rounded-full bg-amber-400 pulse-dot" id="connDot"></div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">Kurban Kesim Takip</h1>
-          <p class="text-xs text-slate-400" id="connText">Yerel Test Modu (Firebase bağlı değil)</p>
+          <p class="text-xs text-slate-400" id="connText">Bağlanıyor...</p>
         </div>
       </div>
 
@@ -137,16 +137,17 @@
 
   <script>
     // =========================================================================
-    // 1. FIREBASE AYARLARI (Canlı ortak kullanım için kendi bilgilerini yapıştır)
+    // FIREBASE AYARLARI (kurban-cd75f)
     // =========================================================================
     const FIREBASE_CONFIG = {
-      // apiKey: "AIza...",
-      // authDomain: "PROJE_ID.firebaseapp.com",
-      // databaseURL: "https://PROJE_ID-default-rtdb.europe-west1.firebasedatabase.app",
-      // projectId: "PROJE_ID",
-      // storageBucket: "PROJE_ID.appspot.com",
-      // messagingSenderId: "...",
-      // appId: "..."
+      apiKey: "AIzaSyCYPsR_JRSdoEO5canvEKr8G51XRVPjVgA",
+      authDomain: "kurban-cd75f.firebaseapp.com",
+      databaseURL: "https://kurban-cd75f-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "kurban-cd75f",
+      storageBucket: "kurban-cd75f.firebasestorage.app",
+      messagingSenderId: "412057766831",
+      appId: "1:412057766831:web:7ccc2f092f52c7352f3d5a",
+      measurementId: "G-86HZR1JK0V"
     };
 
     // Yönetici Şifresi (İstersen değiştirebilirsin)
@@ -158,18 +159,16 @@
       "Parçalamaya Hazır"
     ];
 
-    const STORAGE_KEY = "kurban_takip_state_v1";
     let isAdmin = false;
     let dbRef = null;
-    let useFirebase = false;
 
     function createInitialState() {
       const items = {};
       for (let i = 1; i <= 20; i++) {
-        items[i] = {
+        items["k" + i] = {
           id: i,
           location: "waiting", // waiting | slaughter | cut1 | cut2 | cut3 | cut4 | weighA | weighB | done
-          stage: "",           // Kesim alanı alt aşaması
+          stage: "",
           updatedAt: Date.now()
         };
       }
@@ -179,60 +178,47 @@
     let state = createInitialState();
 
     // Firebase Başlatma
-    if (FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL) {
-      try {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        const db = firebase.database();
-        dbRef = db.ref("kurban_takip_v1");
-        useFirebase = true;
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      const db = firebase.database();
+      dbRef = db.ref("kurban_takip_v1");
 
-        dbRef.on("value", (snapshot) => {
-          const val = snapshot.val();
-          if (val && val.items) {
-            state = val;
-          } else {
-            state = createInitialState();
-            dbRef.set(state);
-          }
-          setConnStatus(true);
-          renderAll();
-        });
-      } catch (e) {
-        console.error("Firebase hatası:", e);
-        loadLocalState();
-      }
-    } else {
-      loadLocalState();
-    }
-
-    function loadLocalState() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try { state = JSON.parse(saved); } catch { state = createInitialState(); }
-      }
-      setConnStatus(false);
+      dbRef.on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val && val.items) {
+          state = val;
+        } else {
+          state = createInitialState();
+          dbRef.set(state).catch(err => console.error("İlk kayıt hatası:", err));
+        }
+        setConnStatus(true, "Canlı Senkronize (Tüm Cihazlar)");
+        renderAll();
+      }, (error) => {
+        console.error("Firebase okuma hatası:", error);
+        setConnStatus(false, "Bağlantı/İzin Hatası (Firebase Rules kontrol edin)");
+        renderAll();
+      });
+    } catch (e) {
+      console.error("Firebase başlatma hatası:", e);
+      setConnStatus(false, "Firebase başlatılamadı");
       renderAll();
     }
 
     function saveState() {
-      if (useFirebase && dbRef) {
-        dbRef.set(state);
-      } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderAll();
+      if (dbRef) {
+        dbRef.set(state).catch(err => {
+          alert("Veritabanına yazılamadı! Firebase Rules (Kurallar) kısmında izinleri kontrol et:\n" + err.message);
+        });
       }
     }
 
-    function setConnStatus(online) {
+    function setConnStatus(online, message) {
       const dot = document.getElementById("connDot");
       const text = document.getElementById("connText");
-      if (online) {
-        dot.className = "w-3 h-3 rounded-full bg-emerald-400 pulse-dot";
-        text.textContent = "Canlı Senkronize (Tüm Cihazlar)";
-      } else {
-        dot.className = "w-3 h-3 rounded-full bg-amber-400";
-        text.textContent = "Yerel Test Modu (Firebase eklenince herkes canlı görür)";
-      }
+      dot.className = online
+        ? "w-3 h-3 rounded-full bg-emerald-400 pulse-dot"
+        : "w-3 h-3 rounded-full bg-rose-500";
+      text.textContent = message;
     }
 
     // Yönetici Girişi
@@ -265,8 +251,8 @@
 
     // Yardımcı Fonksiyonlar
     function getItemsByLocation(loc) {
-      return Object.values(state.items)
-        .filter(item => item.location === loc)
+      return Object.values(state.items || {})
+        .filter(item => item && item.location === loc)
         .sort((a, b) => a.id - b.id);
     }
 
@@ -276,7 +262,7 @@
 
     function moveTo(id, targetLoc, stage = "") {
       if (!isAdmin) return;
-      const item = state.items[id];
+      const item = state.items["k" + id];
       if (!item) return;
 
       if (targetLoc === "slaughter") {
@@ -303,8 +289,10 @@
 
     function setSlaughterStage(id, newStage) {
       if (!isAdmin) return;
-      state.items[id].stage = newStage;
-      state.items[id].updatedAt = Date.now();
+      const item = state.items["k" + id];
+      if (!item) return;
+      item.stage = newStage;
+      item.updatedAt = Date.now();
       saveState();
     }
 
@@ -328,8 +316,8 @@
       const searchVal = parseInt(document.getElementById("searchInput").value, 10);
       const searchBanner = document.getElementById("searchResultBanner");
 
-      if (searchVal >= 1 && searchVal <= 20 && state.items[searchVal]) {
-        const found = state.items[searchVal];
+      if (searchVal >= 1 && searchVal <= 20 && state.items["k" + searchVal]) {
+        const found = state.items["k" + searchVal];
         searchBanner.classList.remove("hidden");
         searchBanner.innerHTML = `🔎 <strong>#${found.id} Numaralı Kurban:</strong> ${getLocationLabel(found)}`;
       } else {
@@ -463,7 +451,6 @@
     function renderCutSlot(containerId, loc, title, line, targetWeigh, searchVal) {
       const container = document.getElementById(containerId);
       const item = getItemsByLocation(loc)[0];
-      const color = line === "A" ? "blue" : "purple";
 
       if (!item) {
         container.innerHTML = `
@@ -477,6 +464,9 @@
 
       const isHighlight = searchVal === item.id;
       const weighBusy = isSlotOccupied(targetWeigh);
+      const borderClass = line === "A" ? "border-blue-500/50 bg-slate-950" : "border-purple-500/50 bg-slate-950";
+      const titleClass = line === "A" ? "text-blue-400" : "text-purple-400";
+      const badgeClass = line === "A" ? "bg-blue-500/20 text-blue-300" : "bg-purple-500/20 text-purple-300";
 
       const adminHtml = isAdmin ? `
         <button ${weighBusy ? "disabled" : ""} onclick="moveTo(${item.id}, '${targetWeigh}')"
@@ -493,11 +483,11 @@
         <div class="rounded-xl border p-3.5 ${
           isHighlight
             ? "border-emerald-400 bg-emerald-950/40 ring-2 ring-emerald-500/40"
-            : `border-${color}-500/50 bg-slate-950`
+            : borderClass
         }">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-${color}-400">${title}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-${color}-500/20 text-${color}-300">Parçalanıyor</span>
+            <span class="text-xs font-semibold ${titleClass}">${title}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeClass}">Parçalanıyor</span>
           </div>
           <div class="text-3xl font-black text-white mt-1">#${item.id}</div>
           ${adminHtml}
