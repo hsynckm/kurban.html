@@ -19,7 +19,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-10">
 
   <!-- Üst Menü -->
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
@@ -32,7 +32,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnScheduleToggle" onclick="toggleScheduleModal()" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-600 border border-indigo-500 text-white transition">
+          ⏱️ Saat Planla
+        </button>
         <button id="btnAdminToggle" onclick="toggleAdminMode()" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
           🔒 Yönetici Girişi
         </button>
@@ -45,22 +48,84 @@
 
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-6">
 
-    <!-- Kurban Numarası Sorgulama -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-semibold text-slate-300">Kurban Numaranı Bul</h2>
-        <p class="text-xs text-slate-500">Hangi aşamada olduğunu anında görmek için numara gir (1-20)</p>
+    <!-- HİSSEDAR: KURBANIMI TAKİP ET -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Kurbanını Seç & Takip Et</h2>
+          <p class="text-xs text-slate-400">Numaranı seçtiğinde durumun ve tahmini saatlerin en üstte sabit görünür</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="myKurbanSelect" onchange="selectMyKurban(this.value)"
+            class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-sm focus:outline-none focus:border-emerald-500">
+            <option value="">-- Kurban No Seç --</option>
+          </select>
+          <button id="btnClearMyKurban" onclick="selectMyKurban('')" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">
+            Kaldır
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <input type="number" id="searchInput" min="1" max="20" placeholder="Örn: 7"
-          oninput="renderAll()"
-          class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-bold focus:outline-none focus:border-emerald-500" />
-        <button onclick="document.getElementById('searchInput').value=''; renderAll();"
-          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">Temizle</button>
+
+      <!-- Seçili Kurban Kartı -->
+      <div id="myKurbanCard" class="hidden rounded-2xl p-4 border border-emerald-500/50 bg-gradient-to-br from-emerald-950/60 to-slate-900 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span id="myKurbanNo" class="text-3xl font-black text-emerald-400">#1</span>
+            <div>
+              <div class="text-xs text-emerald-300/80 font-semibold uppercase tracking-wider">Anlık Durum</div>
+              <div id="myKurbanStatus" class="text-base sm:text-lg font-bold text-white">-</div>
+            </div>
+          </div>
+          <span id="myKurbanBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Takip Ediliyor
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-500/20">
+          <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">🔪 Tahmini Kesim Saati</span>
+            <span id="myKurbanEstSlaughter" class="text-lg font-black text-amber-400">--:--</span>
+          </div>
+          <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">📦 Tahmini Teslimat Saati</span>
+            <span id="myKurbanEstDelivery" class="text-lg font-black text-emerald-400">--:--</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div id="searchResultBanner" class="hidden rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/40 text-emerald-100 text-sm font-medium"></div>
+    <!-- YÖNETİCİ SAAT PLANLAMA PANELİ (AÇILIR/KAPANIR) -->
+    <section id="schedulePanel" class="hidden bg-indigo-950/40 border border-indigo-500/50 rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-500/30 pb-2">
+        <h2 class="text-base font-bold text-indigo-300">⏱️ Tahmini Kesim & Teslimat Saatlerini Planla</h2>
+        <button onclick="toggleScheduleModal()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Kapat</button>
+      </div>
+
+      <!-- Toplu Otomatik Hesaplama -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">İlk Kesim Saati</label>
+          <input type="time" id="autoStartTime" value="07:30" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Her Kurban Arası (dk)</label>
+          <input type="number" id="autoIntervalMin" value="15" min="1" max="120" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Kesim → Teslim Süresi (dk)</label>
+          <input type="number" id="autoDeliveryOffset" value="60" min="10" max="300" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm font-bold" />
+        </div>
+        <button onclick="applyAutoSchedule()" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          1-20 Otomatik Hesapla
+        </button>
+      </div>
+
+      <!-- Tek Tek Düzenleme -->
+      <div class="space-y-2">
+        <div class="text-xs text-slate-400">İstersen herhangi bir kurbanın saatini aşağıdan tek tek değiştirebilirsin:</div>
+        <div id="scheduleEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
 
     <!-- 1. BÖLÜM: KESİM ALANI (MAKS 5) -->
     <section class="space-y-3">
@@ -150,8 +215,8 @@
       measurementId: "G-86HZR1JK0V"
     };
 
-    // Yönetici Şifresi (İstersen değiştirebilirsin)
     const ADMIN_PIN = "1234";
+    const MY_KURBAN_KEY = "my_tracked_kurban_id";
 
     const SLAUGHTER_STAGES = [
       "Kesildi",
@@ -161,14 +226,43 @@
 
     let isAdmin = false;
     let dbRef = null;
+    let selectedKurbanId = parseInt(localStorage.getItem(MY_KURBAN_KEY) || "", 10) || null;
+
+    // Select kutusunu 1-20 doldur
+    (function initSelect() {
+      const sel = document.getElementById("myKurbanSelect");
+      for (let i = 1; i <= 20; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${i} Numaralı Kurban`;
+        sel.appendChild(opt);
+      }
+      if (selectedKurbanId) sel.value = selectedKurbanId;
+    })();
+
+    function selectMyKurban(val) {
+      const num = parseInt(val, 10);
+      if (num >= 1 && num <= 20) {
+        selectedKurbanId = num;
+        localStorage.setItem(MY_KURBAN_KEY, String(num));
+      } else {
+        selectedKurbanId = null;
+        localStorage.removeItem(MY_KURBAN_KEY);
+        document.getElementById("myKurbanSelect").value = "";
+      }
+      renderAll();
+    }
 
     function createInitialState() {
       const items = {};
       for (let i = 1; i <= 20; i++) {
         items["k" + i] = {
           id: i,
-          location: "waiting", // waiting | slaughter | cut1 | cut2 | cut3 | cut4 | weighA | weighB | done
+          location: "waiting",
           stage: "",
+          estSlaughter: "",
+          estDelivery: "",
+          history: [],
           updatedAt: Date.now()
         };
       }
@@ -207,7 +301,7 @@
     function saveState() {
       if (dbRef) {
         dbRef.set(state).catch(err => {
-          alert("Veritabanına yazılamadı! Firebase Rules (Kurallar) kısmında izinleri kontrol et:\n" + err.message);
+          alert("Veritabanına yazılamadı! Firebase Rules kontrol edin:\n" + err.message);
         });
       }
     }
@@ -228,6 +322,8 @@
         document.getElementById("btnAdminToggle").textContent = "🔒 Yönetici Girişi";
         document.getElementById("btnAdminToggle").className = "px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
         document.getElementById("btnReset").classList.add("hidden");
+        document.getElementById("btnScheduleToggle").classList.add("hidden");
+        document.getElementById("schedulePanel").classList.add("hidden");
         renderAll();
         return;
       }
@@ -237,9 +333,79 @@
         document.getElementById("btnAdminToggle").textContent = "🔓 Yönetici Modu Açık";
         document.getElementById("btnAdminToggle").className = "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 transition";
         document.getElementById("btnReset").classList.remove("hidden");
+        document.getElementById("btnScheduleToggle").classList.remove("hidden");
         renderAll();
       } else if (pin !== null) {
         alert("Hatalı PIN kodu.");
+      }
+    }
+
+    function toggleScheduleModal() {
+      const panel = document.getElementById("schedulePanel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderScheduleEditor();
+      }
+    }
+
+    function addMinutesToTime(timeStr, minsToAdd) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const total = (h * 60 + m + minsToAdd) % (24 * 60);
+      const hh = String(Math.floor(total / 60)).padStart(2, "0");
+      const mm = String(total % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function applyAutoSchedule() {
+      if (!isAdmin) return;
+      const start = document.getElementById("autoStartTime").value || "07:30";
+      const interval = parseInt(document.getElementById("autoIntervalMin").value, 10) || 15;
+      const offset = parseInt(document.getElementById("autoDeliveryOffset").value, 10) || 60;
+
+      for (let i = 1; i <= 20; i++) {
+        const item = state.items["k" + i];
+        if (!item) continue;
+        const slaughterTime = addMinutesToTime(start, (i - 1) * interval);
+        const deliveryTime = addMinutesToTime(slaughterTime, offset);
+        item.estSlaughter = slaughterTime;
+        item.estDelivery = deliveryTime;
+      }
+      saveState();
+      renderScheduleEditor();
+    }
+
+    function updateSingleTime(id, field, val) {
+      if (!isAdmin) return;
+      const item = state.items["k" + id];
+      if (!item) return;
+      item[field] = val;
+      saveState();
+    }
+
+    function renderScheduleEditor() {
+      const grid = document.getElementById("scheduleEditorGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 20; i++) {
+        const item = state.items["k" + i];
+        if (!item) continue;
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5";
+        card.innerHTML = `
+          <div class="text-xs font-black text-indigo-300">#${i} Numaralı Kurban</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="text-[10px] text-slate-400 block">Kesim</label>
+              <input type="time" value="${item.estSlaughter || ""}" onchange="updateSingleTime(${i}, 'estSlaughter', this.value)"
+                class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-amber-300 font-bold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block">Teslimat</label>
+              <input type="time" value="${item.estDelivery || ""}" onchange="updateSingleTime(${i}, 'estDelivery', this.value)"
+                class="w-full px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-emerald-300 font-bold" />
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
       }
     }
 
@@ -271,18 +437,55 @@
           alert("Kesim alanı dolu (Maksimum 5 hayvan). Önce birini parçalamaya alın.");
           return;
         }
-        item.stage = stage || SLAUGHTER_STAGES[0];
       } else if (["cut1", "cut2", "cut3", "cut4", "weighA", "weighB"].includes(targetLoc)) {
         if (isSlotOccupied(targetLoc)) {
           alert("Bu istasyon şu an dolu! Önce mevcut kurbanı bir sonraki aşamaya aktarın.");
           return;
         }
-        item.stage = "";
-      } else {
-        item.stage = "";
       }
 
+      // Geri alabilmek için mevcut konumu geçmişe kaydet
+      if (!Array.isArray(item.history)) item.history = [];
+      item.history.push({ location: item.location, stage: item.stage || "" });
+
       item.location = targetLoc;
+      item.stage = targetLoc === "slaughter" ? (stage || SLAUGHTER_STAGES[0]) : "";
+      item.updatedAt = Date.now();
+      saveState();
+    }
+
+    // Adım Adım Geri Al (En başa kadar)
+    function undoStep(id) {
+      if (!isAdmin) return;
+      const item = state.items["k" + id];
+      if (!item || item.location === "waiting") return;
+
+      const hist = Array.isArray(item.history) ? [...item.history] : [];
+      let prev = hist.pop();
+
+      // Eğer geçmiş boşsa (eski veriden kaldıysa) mantıklı bir önceki aşamaya dön
+      if (!prev) {
+        if (item.location === "slaughter") prev = { location: "waiting", stage: "" };
+        else if (["cut1", "cut2", "cut3", "cut4"].includes(item.location)) prev = { location: "slaughter", stage: SLAUGHTER_STAGES[2] };
+        else if (item.location === "weighA") prev = { location: "cut1", stage: "" };
+        else if (item.location === "weighB") prev = { location: "cut3", stage: "" };
+        else if (item.location === "done") prev = { location: "weighA", stage: "" };
+        else prev = { location: "waiting", stage: "" };
+      }
+
+      // Geri dönülecek yerin kapasite kontrolü
+      if (prev.location === "slaughter" && getItemsByLocation("slaughter").length >= 5) {
+        alert("Kesim alanı şu an dolu (5/5). Geri alabilmek için önce kesim alanından bir kurbanı çıkarın.");
+        return;
+      }
+      if (["cut1", "cut2", "cut3", "cut4", "weighA", "weighB"].includes(prev.location) && isSlotOccupied(prev.location)) {
+        alert("Önceki istasyon şu an başka bir kurbanla dolu. Önce o istasyonu boşaltın.");
+        return;
+      }
+
+      item.location = prev.location;
+      item.stage = prev.stage || "";
+      item.history = hist;
       item.updatedAt = Date.now();
       saveState();
     }
@@ -313,15 +516,22 @@
 
     // Ekranı Çiz
     function renderAll() {
-      const searchVal = parseInt(document.getElementById("searchInput").value, 10);
-      const searchBanner = document.getElementById("searchResultBanner");
+      const highlightId = selectedKurbanId;
 
-      if (searchVal >= 1 && searchVal <= 20 && state.items["k" + searchVal]) {
-        const found = state.items["k" + searchVal];
-        searchBanner.classList.remove("hidden");
-        searchBanner.innerHTML = `🔎 <strong>#${found.id} Numaralı Kurban:</strong> ${getLocationLabel(found)}`;
+      // Seçili Kurban Takip Kartı
+      const myCard = document.getElementById("myKurbanCard");
+      const btnClear = document.getElementById("btnClearMyKurban");
+      if (highlightId && state.items["k" + highlightId]) {
+        const myItem = state.items["k" + highlightId];
+        myCard.classList.remove("hidden");
+        btnClear.classList.remove("hidden");
+        document.getElementById("myKurbanNo").textContent = `#${myItem.id}`;
+        document.getElementById("myKurbanStatus").textContent = getLocationLabel(myItem);
+        document.getElementById("myKurbanEstSlaughter").textContent = myItem.estSlaughter || "Belirlenmedi";
+        document.getElementById("myKurbanEstDelivery").textContent = myItem.estDelivery || "Belirlenmedi";
       } else {
-        searchBanner.classList.add("hidden");
+        myCard.classList.add("hidden");
+        btnClear.classList.add("hidden");
       }
 
       // 1. Kesim Alanı (5 Slot)
@@ -338,7 +548,7 @@
           card.className = "rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-4 flex items-center justify-center min-h-[140px] text-slate-500 text-sm";
           card.textContent = `Boş Kesim Yeri ${i + 1}`;
         } else {
-          const isHighlight = searchVal === item.id;
+          const isHighlight = highlightId === item.id;
           card.className = `rounded-xl border p-3 flex flex-col justify-between gap-3 ${
             isHighlight ? "border-emerald-400 bg-emerald-950/40 ring-2 ring-emerald-500/40" : "border-amber-500/40 bg-slate-900"
           }`;
@@ -372,7 +582,7 @@
                 <div class="space-y-1">${stageBtns}</div>
                 <div class="text-[11px] text-slate-400 pt-1">Parçalamaya Gönder:</div>
                 <div class="grid grid-cols-4 gap-1">${cutBtns}</div>
-                <button onclick="moveTo(${item.id}, 'waiting')" class="w-full mt-1 py-1 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-400">↩ Beklemeye Al</button>
+                <button onclick="undoStep(${item.id})" class="w-full mt-1 py-1 rounded text-[11px] bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 transition">↩ Geri Al (Beklemeye)</button>
               </div>
             `;
           }
@@ -392,13 +602,13 @@
       }
 
       // 2. Parçalama ve Tartım Slotları
-      renderCutSlot("slot-cut1", "cut1", "Parçalama 1", "A", "weighA", searchVal);
-      renderCutSlot("slot-cut2", "cut2", "Parçalama 2", "A", "weighA", searchVal);
-      renderWeighSlot("slot-weighA", "weighA", "A Hattı Ortak Tartım & Teslim", "A", searchVal);
+      renderCutSlot("slot-cut1", "cut1", "Parçalama 1", "A", "weighA", highlightId);
+      renderCutSlot("slot-cut2", "cut2", "Parçalama 2", "A", "weighA", highlightId);
+      renderWeighSlot("slot-weighA", "weighA", "A Hattı Ortak Tartım & Teslim", "A", highlightId);
 
-      renderCutSlot("slot-cut3", "cut3", "Parçalama 3", "B", "weighB", searchVal);
-      renderCutSlot("slot-cut4", "cut4", "Parçalama 4", "B", "weighB", searchVal);
-      renderWeighSlot("slot-weighB", "weighB", "B Hattı Ortak Tartım & Teslim", "B", searchVal);
+      renderCutSlot("slot-cut3", "cut3", "Parçalama 3", "B", "weighB", highlightId);
+      renderCutSlot("slot-cut4", "cut4", "Parçalama 4", "B", "weighB", highlightId);
+      renderWeighSlot("slot-weighB", "weighB", "B Hattı Ortak Tartım & Teslim", "B", highlightId);
 
       // 3. Bekleyenler
       const waiting = getItemsByLocation("waiting");
@@ -409,16 +619,17 @@
         waitingGrid.innerHTML = `<span class="text-sm text-slate-500">Bekleyen hayvan kalmadı.</span>`;
       } else {
         waiting.forEach(item => {
-          const isHighlight = searchVal === item.id;
+          const isHighlight = highlightId === item.id;
           const el = document.createElement("button");
-          el.className = `px-3.5 py-2 rounded-xl font-bold text-sm border transition ${
+          el.className = `px-3.5 py-2 rounded-xl font-bold text-sm border transition flex flex-col items-center ${
             isHighlight
               ? "bg-emerald-600 border-emerald-400 text-white ring-2 ring-emerald-400"
               : isAdmin
                 ? "bg-slate-800 hover:bg-amber-500 hover:text-slate-950 border-slate-700 text-slate-200 cursor-pointer"
                 : "bg-slate-800/70 border-slate-700/80 text-slate-300 cursor-default"
           }`;
-          el.textContent = `#${item.id}` + (isAdmin ? " → Kesim" : "");
+          const timeSub = item.estSlaughter ? `<span class="text-[10px] font-normal opacity-80">${item.estSlaughter}</span>` : "";
+          el.innerHTML = `<span>#${item.id}${isAdmin ? " → Kesim" : ""}</span>${timeSub}`;
           if (isAdmin) {
             el.onclick = () => moveTo(item.id, "slaughter", SLAUGHTER_STAGES[0]);
           }
@@ -426,7 +637,7 @@
         });
       }
 
-      // 4. Tamamlananlar
+      // 4. Tamamlananlar (Yönetici modunda geri al destekli)
       const done = getItemsByLocation("done");
       document.getElementById("doneCount").textContent = `(${done.length})`;
       const doneGrid = document.getElementById("doneGrid");
@@ -435,20 +646,22 @@
         doneGrid.innerHTML = `<span class="text-sm text-slate-500">Henüz teslim edilen kurban yok.</span>`;
       } else {
         done.forEach(item => {
-          const isHighlight = searchVal === item.id;
+          const isHighlight = highlightId === item.id;
           const el = document.createElement("div");
-          el.className = `px-3 py-1.5 rounded-xl text-sm font-bold border ${
+          el.className = `px-3 py-1.5 rounded-xl text-sm font-bold border flex items-center gap-2 ${
             isHighlight
               ? "bg-emerald-500 text-slate-950 border-emerald-300"
               : "bg-emerald-950/60 border-emerald-700/60 text-emerald-300"
           }`;
-          el.textContent = `✓ #${item.id}`;
+          el.innerHTML = `<span>✓ #${item.id}</span>` + (isAdmin
+            ? `<button onclick="undoStep(${item.id})" title="Geri Al" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-900/70 hover:bg-rose-800 text-slate-200 transition">↩</button>`
+            : "");
           doneGrid.appendChild(el);
         });
       }
     }
 
-    function renderCutSlot(containerId, loc, title, line, targetWeigh, searchVal) {
+    function renderCutSlot(containerId, loc, title, line, targetWeigh, highlightId) {
       const container = document.getElementById(containerId);
       const item = getItemsByLocation(loc)[0];
 
@@ -462,21 +675,26 @@
         return;
       }
 
-      const isHighlight = searchVal === item.id;
+      const isHighlight = highlightId === item.id;
       const weighBusy = isSlotOccupied(targetWeigh);
       const borderClass = line === "A" ? "border-blue-500/50 bg-slate-950" : "border-purple-500/50 bg-slate-950";
       const titleClass = line === "A" ? "text-blue-400" : "text-purple-400";
       const badgeClass = line === "A" ? "bg-blue-500/20 text-blue-300" : "bg-purple-500/20 text-purple-300";
 
       const adminHtml = isAdmin ? `
-        <button ${weighBusy ? "disabled" : ""} onclick="moveTo(${item.id}, '${targetWeigh}')"
-          class="w-full mt-3 py-1.5 rounded-lg text-xs font-bold transition ${
-            weighBusy
-              ? "bg-slate-800 text-slate-500 cursor-not-allowed"
-              : "bg-emerald-600 hover:bg-emerald-500 text-white"
-          }">
-          ${weighBusy ? `${line} Tartım Dolu (Bekle)` : `⚖️ ${line} Tartıma Gönder`}
-        </button>
+        <div class="mt-3 space-y-1.5">
+          <button ${weighBusy ? "disabled" : ""} onclick="moveTo(${item.id}, '${targetWeigh}')"
+            class="w-full py-1.5 rounded-lg text-xs font-bold transition ${
+              weighBusy
+                ? "bg-slate-800 text-slate-500 cursor-not-allowed"
+                : "bg-emerald-600 hover:bg-emerald-500 text-white"
+            }">
+            ${weighBusy ? `${line} Tartım Dolu (Bekle)` : `⚖️ ${line} Tartıma Gönder`}
+          </button>
+          <button onclick="undoStep(${item.id})" class="w-full py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 transition">
+            ↩ Geri Al
+          </button>
+        </div>
       ` : "";
 
       container.innerHTML = `
@@ -495,7 +713,7 @@
       `;
     }
 
-    function renderWeighSlot(containerId, loc, title, line, searchVal) {
+    function renderWeighSlot(containerId, loc, title, line, highlightId) {
       const container = document.getElementById(containerId);
       const item = getItemsByLocation(loc)[0];
 
@@ -509,12 +727,18 @@
         return;
       }
 
-      const isHighlight = searchVal === item.id;
+      const isHighlight = highlightId === item.id;
       const adminHtml = isAdmin ? `
-        <button onclick="moveTo(${item.id}, 'done')"
-          class="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
-          ✓ Tartım & Teslim Bitti
-        </button>
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <button onclick="moveTo(${item.id}, 'done')"
+            class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+            ✓ Tartım & Teslim Bitti
+          </button>
+          <button onclick="undoStep(${item.id})"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-300 transition">
+            ↩ Geri Al
+          </button>
+        </div>
       ` : "";
 
       container.innerHTML = `
