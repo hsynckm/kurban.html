@@ -308,6 +308,24 @@
     </div>
   </div>
 
+  <!-- HİSSEDARLARI ANLIK GÖRÜNTÜLEME MODALI (Herkes) -->
+  <div id="shareholdersViewModal" onclick="if(event.target===this) closeShareholdersModal()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <div class="text-xs text-cyan-400 font-bold uppercase tracking-wider">👥 Hissedar Listesi (Canlı)</div>
+          <h3 id="shModalTitle" class="text-lg font-black text-white">1 Numaralı Kurban</h3>
+        </div>
+        <button onclick="closeShareholdersModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div id="shModalStatus" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2"></div>
+      <div id="shModalList" class="flex flex-wrap gap-2"></div>
+      <button onclick="closeShareholdersModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+        Kapat
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // FIREBASE AYARLARI (kurban-cd75f)
@@ -343,6 +361,7 @@
     let dbRef = null;
     let selectedKurbanId = parseInt(localStorage.getItem(MY_KURBAN_KEY) || "", 10) || null;
     let pendingSlaughterKurbanId = null;
+    let activeShareholdersModalId = null;
 
     function kurbanTitle(id) {
       return `${id} Numaralı Kurban`;
@@ -397,6 +416,42 @@
         document.getElementById("myKurbanSelect").value = "";
       }
       renderAll();
+    }
+
+    // Hissedarları Anlık Görüntüleme Penceresi
+    function openShareholdersModal(id) {
+      activeShareholdersModalId = id;
+      renderShareholdersModalContent();
+      document.getElementById("shareholdersViewModal").classList.remove("hidden");
+    }
+
+    function closeShareholdersModal() {
+      activeShareholdersModalId = null;
+      document.getElementById("shareholdersViewModal").classList.add("hidden");
+    }
+
+    function renderShareholdersModalContent() {
+      if (!activeShareholdersModalId) return;
+      const item = state.items["k" + activeShareholdersModalId];
+      if (!item) return;
+
+      document.getElementById("shModalTitle").textContent = kurbanTitle(item.id);
+      document.getElementById("shModalStatus").innerHTML = `
+        <div><strong>Durum:</strong> ${escapeHtml(getLocationLabel(item))}</div>
+        <div class="mt-0.5 text-emerald-400"><strong>Tahmini Teslimat:</strong> ${escapeHtml(item.estDelivery || "Hesaplanmadı")}</div>
+      `;
+
+      const listEl = document.getElementById("shModalList");
+      const names = (item.shareholders || "").split(",").map(s => s.trim()).filter(Boolean);
+      if (names.length === 0) {
+        listEl.innerHTML = `<div class="text-sm text-slate-400 py-2">Bu kurban için henüz hissedar ismi girilmedi.</div>`;
+      } else {
+        listEl.innerHTML = names.map((n, idx) => `
+          <div class="px-3 py-1.5 rounded-xl bg-cyan-950/70 border border-cyan-600/50 text-cyan-100 text-sm font-semibold">
+            ${idx + 1}. ${escapeHtml(n)}
+          </div>
+        `).join("");
+      }
     }
 
     function createInitialState() {
@@ -847,6 +902,11 @@
     function renderAll() {
       const highlightId = selectedKurbanId;
 
+      // Açık hissedar modalı varsa canlı güncelle
+      if (activeShareholdersModalId) {
+        renderShareholdersModalContent();
+      }
+
       // Seçili Kurban Takip Kartı
       const myCard = document.getElementById("myKurbanCard");
       const btnClear = document.getElementById("btnClearMyKurban");
@@ -937,11 +997,17 @@
 
           card.innerHTML = `
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-slate-400 uppercase">Kesim Yeri ${slotNo}</span>
                 <span class="text-[11px] text-emerald-400 font-semibold">Teslim: ${item.estDelivery || "--:--"}</span>
               </div>
-              <div class="text-lg font-black text-amber-400 leading-snug">${kurbanTitle(item.id)}</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-lg font-black text-amber-400 leading-snug">${kurbanTitle(item.id)}</div>
+                <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
+                  class="shrink-0 px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-[11px] font-bold transition">
+                  👥
+                </button>
+              </div>
               <div>${getBlinkingStageBadge(item.stage || "Kesildi")}</div>
             </div>
             ${adminControls}
@@ -971,20 +1037,32 @@
       } else {
         waiting.forEach(item => {
           const isHighlight = highlightId === item.id;
-          const el = document.createElement("button");
-          el.className = `px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm border transition flex flex-col items-center ${
+          const wrap = document.createElement("div");
+          wrap.className = `inline-flex items-stretch rounded-xl border overflow-hidden transition ${
             isHighlight
               ? "bg-emerald-600 border-emerald-400 text-white ring-2 ring-emerald-400"
-              : isAdmin
-                ? "bg-slate-800 hover:bg-amber-500 hover:text-slate-950 border-slate-700 text-slate-200 cursor-pointer"
-                : "bg-slate-800/70 border-slate-700/80 text-slate-300 cursor-default"
+              : "bg-slate-800/80 border-slate-700 text-slate-200"
+          }`;
+
+          const mainBtn = document.createElement("button");
+          mainBtn.className = `px-3 py-2 font-bold text-xs sm:text-sm flex flex-col items-start text-left transition ${
+            isAdmin ? "hover:bg-amber-500 hover:text-slate-950 cursor-pointer" : "cursor-default"
           }`;
           const timeSub = item.estSlaughter ? `<span class="text-[10px] font-normal opacity-80">Kesim: ${item.estSlaughter}</span>` : "";
-          el.innerHTML = `<span>${kurbanTitle(item.id)}${isAdmin ? " → Kesim" : ""}</span>${timeSub}`;
+          mainBtn.innerHTML = `<span>${kurbanTitle(item.id)}${isAdmin ? " → Kesim" : ""}</span>${timeSub}`;
           if (isAdmin) {
-            el.onclick = () => openSlaughterPicker(item.id);
+            mainBtn.onclick = () => openSlaughterPicker(item.id);
           }
-          waitingGrid.appendChild(el);
+
+          const shBtn = document.createElement("button");
+          shBtn.title = "Hissedarları Gör";
+          shBtn.className = "px-2.5 bg-cyan-950/70 hover:bg-cyan-700 border-l border-slate-700/80 text-cyan-200 text-xs font-bold transition";
+          shBtn.textContent = "👥";
+          shBtn.onclick = () => openShareholdersModal(item.id);
+
+          wrap.appendChild(mainBtn);
+          wrap.appendChild(shBtn);
+          waitingGrid.appendChild(wrap);
         });
       }
 
@@ -1004,7 +1082,10 @@
               ? "bg-emerald-500 text-slate-950 border-emerald-300"
               : "bg-emerald-950/60 border-emerald-700/60 text-emerald-300"
           }`;
-          el.innerHTML = `<span>✓ ${kurbanTitle(item.id)}</span>` + (isAdmin
+          el.innerHTML = `
+            <span>✓ ${kurbanTitle(item.id)}</span>
+            <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör" class="text-[11px] px-1.5 py-0.5 rounded bg-cyan-950/80 hover:bg-cyan-700 text-cyan-200 transition">👥</button>
+          ` + (isAdmin
             ? `<button onclick="undoStep(${item.id})" title="Geri Al" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-900/70 hover:bg-rose-800 text-slate-200 transition">↩</button>`
             : "");
           doneGrid.appendChild(el);
@@ -1065,7 +1146,13 @@
             <span class="text-[11px] text-emerald-400 font-semibold">Teslim: ${item.estDelivery || "--:--"}</span>
           </div>
           <div class="space-y-1.5">
-            <div class="text-lg font-black text-white leading-snug">${kurbanTitle(item.id)}</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-lg font-black text-white leading-snug">${kurbanTitle(item.id)}</div>
+              <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
+                class="shrink-0 px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-[11px] font-bold transition">
+                👥 Hissedarlar
+              </button>
+            </div>
             <div>${statusBadge}</div>
           </div>
           ${adminHtml}
@@ -1114,10 +1201,14 @@
                 <span class="w-2 h-2 rounded-full bg-lime-300"></span> TARTIMDA
               </span>
             </div>
-            <div>
+            <div class="flex flex-wrap items-center gap-2.5">
               <div class="text-xl font-black text-white">${kurbanTitle(item.id)}</div>
-              <div class="text-xs text-lime-300 font-semibold mt-0.5">Tahmini Teslim: ${item.estDelivery || "--:--"}</div>
+              <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
+                class="px-2.5 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-xs font-bold transition">
+                👥 Hissedarlar
+              </button>
             </div>
+            <div class="text-xs text-lime-300 font-semibold">Tahmini Teslim: ${item.estDelivery || "--:--"}</div>
           </div>
           ${adminHtml}
         </div>
