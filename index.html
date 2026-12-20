@@ -53,6 +53,19 @@
       will-change: transform;
       animation: tickerSlide 11s linear 1 forwards;
     }
+    /* Mobilde yatay kaydırma çubuğu sadeleştirme */
+    .h-scroll {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 158, 11, 0.35) transparent;
+    }
+    .h-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .h-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 relative">
@@ -72,60 +85,60 @@
   </aside>
 
   <!-- ÜST ALTIN MARKA & BAYRAM BANDI -->
-  <div class="bg-gradient-to-r from-slate-950 via-amber-950/40 to-slate-950 border-b border-amber-500/40 px-4 py-3 text-center gold-border-glow">
-    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-1">
-      <div class="text-[11px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-amber-300/90">
+  <div class="bg-gradient-to-r from-slate-950 via-amber-950/40 to-slate-950 border-b border-amber-500/40 px-4 py-2.5 text-center gold-border-glow">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-0.5">
+      <div class="text-[10px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-amber-300/90">
         ✦ Yavuz Besicilik Hayırlı Bayramlar Diler ✦
       </div>
-      <h1 class="text-2xl sm:text-4xl font-black tracking-wider uppercase gold-text drop-shadow">
+      <h1 class="text-xl sm:text-4xl font-black tracking-wider uppercase gold-text drop-shadow">
         YAVUZ BESİCİLİK
       </h1>
-      <div class="text-xs sm:text-sm font-medium text-amber-200/80">
+      <div class="text-[11px] sm:text-sm font-medium text-amber-200/80">
         Kurbanlarınız Kabul, Bayramınız Mübarek Olsun
       </div>
     </div>
   </div>
 
   <!-- Üst Kontrol Menüsü -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-amber-500/20 px-4 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-3 h-3 rounded-full bg-amber-400 pulse-dot" id="connDot"></div>
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-amber-500/20 px-4 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot" id="connDot"></div>
         <div>
-          <div class="text-sm sm:text-base font-bold tracking-tight text-amber-100">Canlı Kurban Kesim Takip Paneli</div>
-          <p class="text-[11px] text-slate-400" id="connText">Bağlanıyor...</p>
+          <div class="text-xs sm:text-base font-bold tracking-tight text-amber-100">Canlı Kurban Kesim Takip</div>
+          <p class="text-[10px] sm:text-[11px] text-slate-400" id="connText">Bağlanıyor...</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnScheduleToggle" onclick="togglePanel('schedulePanel')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-600 border border-indigo-500 text-white transition">
-          ⏱️ Saat & Süreler
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnScheduleToggle" onclick="togglePanel('schedulePanel')" class="hidden px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-700 hover:bg-indigo-600 border border-indigo-500 text-white transition">
+          ⏱️ Saatler
         </button>
-        <button id="btnShareholdersToggle" onclick="togglePanel('shareholdersPanel')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-600 border border-cyan-500 text-white transition">
-          👥 Hissedarlar (1-7)
+        <button id="btnShareholdersToggle" onclick="togglePanel('shareholdersPanel')" class="hidden px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-cyan-700 hover:bg-cyan-600 border border-cyan-500 text-white transition">
+          👥 Hissedarlar
         </button>
-        <button id="btnAdminToggle" onclick="toggleAdminMode()" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-100 transition">
-          🔒 Yönetici Girişi
+        <button id="btnAdminToggle" onclick="toggleAdminMode()" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-100 transition">
+          🔒 Yönetici
         </button>
-        <button id="btnReset" onclick="resetAllData()" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-rose-200 transition">
+        <button id="btnReset" onclick="resetAllData()" class="hidden px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-rose-200 transition">
           Sıfırla
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 2xl:px-14 py-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 2xl:px-14 py-4 space-y-5">
 
     <!-- HİSSEDAR: KURBANIMI TAKİP ET -->
-    <section class="bg-slate-900 border border-amber-500/25 rounded-2xl p-4 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section class="bg-slate-900 border border-amber-500/25 rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 class="text-base font-bold text-amber-200">Kurbanını Seç & Takip Et</h2>
-          <p class="text-xs text-slate-400">Numaranı seçtiğinde durumun, 1–7 hissedar listen ve tahmini saatlerin en üstte sabit kalır</p>
+          <h2 class="text-sm sm:text-base font-bold text-amber-200">Kurbanını Seç & Takip Et</h2>
+          <p class="text-[11px] sm:text-xs text-slate-400">Numaranı seçtiğinde durumun, 1–7 hissedar listen ve tahmini saatlerin en üstte sabit kalır</p>
         </div>
         <div class="flex items-center gap-2">
           <select id="myKurbanSelect" onchange="selectMyKurban(this.value)"
-            class="px-3 py-2 rounded-xl bg-slate-950 border border-amber-500/40 text-white font-bold text-sm focus:outline-none focus:border-amber-400">
+            class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-950 border border-amber-500/40 text-white font-bold text-sm focus:outline-none focus:border-amber-400">
             <option value="">-- Kurban No Seç --</option>
           </select>
           <button id="btnClearMyKurban" onclick="selectMyKurban('')" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">
@@ -135,30 +148,30 @@
       </div>
 
       <!-- Seçili Kurban Kartı -->
-      <div id="myKurbanCard" class="hidden rounded-2xl p-4 border border-emerald-500/50 bg-gradient-to-br from-emerald-950/60 to-slate-900 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="myKurbanCard" class="hidden rounded-2xl p-3.5 sm:p-4 border border-emerald-500/50 bg-gradient-to-br from-emerald-950/60 to-slate-900 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <div id="myKurbanNo" class="text-xl sm:text-2xl font-black text-emerald-400">1 Numaralı Kurban</div>
-            <div class="text-xs text-emerald-300/80 font-semibold uppercase tracking-wider mt-1">Anlık Durum</div>
-            <div id="myKurbanStatus" class="text-base sm:text-lg font-bold text-white">-</div>
+            <div id="myKurbanNo" class="text-lg sm:text-2xl font-black text-emerald-400">1 Numaralı Kurban</div>
+            <div class="text-[11px] text-emerald-300/80 font-semibold uppercase tracking-wider mt-0.5">Anlık Durum</div>
+            <div id="myKurbanStatus" class="text-sm sm:text-lg font-bold text-white">-</div>
           </div>
           <div id="myKurbanLiveBadge"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-500/20">
-          <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-400">🔪 Kesim Başlangıç Saati</span>
-            <span id="myKurbanEstSlaughter" class="text-lg font-black text-amber-400">--:--</span>
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-emerald-500/20">
+          <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="text-[11px] text-slate-400">🔪 Kesim Saati</span>
+            <span id="myKurbanEstSlaughter" class="text-base sm:text-lg font-black text-amber-400">--:--</span>
           </div>
-          <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-400">📦 Tahmini Teslimat Saati</span>
-            <span id="myKurbanEstDelivery" class="text-lg font-black text-emerald-400">--:--</span>
+          <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="text-[11px] text-slate-400">📦 Tahmini Teslim</span>
+            <span id="myKurbanEstDelivery" class="text-base sm:text-lg font-black text-emerald-400">--:--</span>
           </div>
         </div>
 
         <!-- 1-7 Hissedar Listesi -->
-        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800">
-          <div class="text-xs text-slate-400 mb-2 font-semibold">👥 Hissedar Listesi (1–7)</div>
+        <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">
+          <div class="text-xs text-slate-400 mb-1.5 font-semibold">👥 Hissedar Listesi (1–7)</div>
           <div id="myKurbanShareholders" class="space-y-1.5 text-xs text-slate-200"></div>
         </div>
       </div>
@@ -201,7 +214,7 @@
 
       <!-- Her Kurban İçin Manuel Kesim Saati -->
       <div class="space-y-2">
-        <div class="text-xs text-slate-300">Her kurbanın tahmini kesime başlama saatini manuel girebilir, anlık değiştirebilirsin. Kesime alındığında teslimat saati yerel saate göre otomatik hesaplanır:</div>
+        <div class="text-xs text-slate-300">Her kurbanın tahmini kesime başlama saatini manuel girebilir, anlık değiştirebilirsin:</div>
         <div id="scheduleEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
       </div>
     </section>
@@ -222,57 +235,57 @@
       <div id="shareholdersEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
-    <!-- 1. BÖLÜM: KESİM ALANI (SABİT 5 YER) -->
-    <section class="space-y-3">
+    <!-- 1. BÖLÜM: KESİM ALANI (SAĞA DOĞRU 5 SIRA) -->
+    <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
-          <span class="w-2.5 h-6 rounded bg-amber-500 inline-block"></span>
-          Kesim Alanı (Sabit 5 Sıra)
+        <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2">
+          <span class="w-2.5 h-5 sm:h-6 rounded bg-amber-500 inline-block"></span>
+          Kesim Alanı
           <span class="text-xs font-normal text-slate-400" id="slaughterCount">(0 / 5 Dolu)</span>
         </h2>
+        <span class="lg:hidden text-[11px] text-amber-300/80 font-medium">← Sağa Kaydır (5) →</span>
       </div>
-      <div id="slaughterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <div id="slaughterGrid" class="flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-2 snap-x snap-mandatory h-scroll"></div>
     </section>
 
-    <!-- 2. BÖLÜM: A HATTI & B HATTI (PARÇALAMA + ORTAK TARTIM) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-      <!-- A HATTI -->
-      <section class="bg-slate-900/70 border border-blue-900/60 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h2 class="text-lg font-bold text-blue-400">A Hattı</h2>
-          <span class="text-xs text-slate-400">Parçalama 1 & 2 → Ortak A Tartım</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="slot-cut1"></div>
-          <div id="slot-cut2"></div>
-        </div>
-
-        <div id="slot-weighA"></div>
-      </section>
-
-      <!-- B HATTI -->
-      <section class="bg-slate-900/70 border border-purple-900/60 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <h2 class="text-lg font-bold text-purple-400">B Hattı</h2>
-          <span class="text-xs text-slate-400">Parçalama 3 & 4 → Ortak B Tartım</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="slot-cut3"></div>
-          <div id="slot-cut4"></div>
-        </div>
-
-        <div id="slot-weighB"></div>
-      </section>
-
-    </div>
-
-    <!-- 3. BÖLÜM: BEKLEME ALANI (1-20) -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <!-- 2. BÖLÜM: PARÇALAMA ALANI (SAĞA DOĞRU 4 SIRA: A1, A2, B3, B4) -->
+    <section class="space-y-2">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold flex items-center gap-2">
+        <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2">
+          <span class="w-2.5 h-5 sm:h-6 rounded bg-blue-500 inline-block"></span>
+          Parçalama Alanı
+          <span class="text-xs font-normal text-slate-400">(A1-A2 & B3-B4)</span>
+        </h2>
+        <span class="lg:hidden text-[11px] text-blue-300/80 font-medium">← Sağa Kaydır (4) →</span>
+      </div>
+      <div class="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto pb-2 snap-x snap-mandatory h-scroll">
+        <div id="slot-cut1" class="shrink-0 w-[250px] sm:w-[270px] lg:w-auto snap-start"></div>
+        <div id="slot-cut2" class="shrink-0 w-[250px] sm:w-[270px] lg:w-auto snap-start"></div>
+        <div id="slot-cut3" class="shrink-0 w-[250px] sm:w-[270px] lg:w-auto snap-start"></div>
+        <div id="slot-cut4" class="shrink-0 w-[250px] sm:w-[270px] lg:w-auto snap-start"></div>
+      </div>
+    </section>
+
+    <!-- 3. BÖLÜM: TARTIM VE TESLİM ALANI (SAĞA DOĞRU 2 SIRA: A TARTIM & B TARTIM) -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-lg font-bold flex items-center gap-2">
+          <span class="w-2.5 h-5 sm:h-6 rounded bg-lime-400 inline-block"></span>
+          Tartım ve Teslim Alanı
+          <span class="text-xs font-normal text-slate-400">(A & B Ortak Tartım)</span>
+        </h2>
+        <span class="lg:hidden text-[11px] text-lime-300/80 font-medium">← Sağa Kaydır (2) →</span>
+      </div>
+      <div class="flex lg:grid lg:grid-cols-2 gap-3 overflow-x-auto pb-2 snap-x snap-mandatory h-scroll">
+        <div id="slot-weighA" class="shrink-0 w-[290px] sm:w-[340px] lg:w-auto snap-start"></div>
+        <div id="slot-weighB" class="shrink-0 w-[290px] sm:w-[340px] lg:w-auto snap-start"></div>
+      </div>
+    </section>
+
+    <!-- 4. BÖLÜM: BEKLEME ALANI (1-20) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
           <span class="w-2.5 h-5 rounded bg-slate-500 inline-block"></span>
           Kesilmeyi Bekleyenler
           <span class="text-xs font-normal text-slate-400" id="waitingCount">(0)</span>
@@ -281,10 +294,10 @@
       <div id="waitingGrid" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- 4. BÖLÜM: TAMAMLANAN / TESLİM EDİLENLER -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <!-- 5. BÖLÜM: TAMAMLANAN / TESLİM EDİLENLER -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold flex items-center gap-2">
+        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
           <span class="w-2.5 h-5 rounded bg-emerald-500 inline-block"></span>
           Tartıldı & Teslim Edildi
           <span class="text-xs font-normal text-slate-400" id="doneCount">(0)</span>
@@ -296,7 +309,7 @@
   </main>
 
   <!-- ALT ALTIN BAYRAM BANDI -->
-  <footer class="max-w-7xl mx-auto px-4 2xl:px-14 mt-4">
+  <footer class="max-w-7xl mx-auto px-3 sm:px-4 2xl:px-14 mt-4">
     <div class="rounded-2xl border border-amber-500/35 bg-gradient-to-r from-slate-900 via-amber-950/35 to-slate-900 p-4 text-center space-y-1 gold-border-glow">
       <div class="text-sm sm:text-base font-black tracking-wide gold-text">
         ✦ YAVUZ BESİCİLİK HAYIRLI BAYRAMLAR DİLER ✦
@@ -381,9 +394,9 @@
     ];
 
     const DEFAULT_SETTINGS = {
-      slaughterMinutes: 180, // 3 saat
-      cuttingMinutes: 90,    // 1.5 saat
-      weighingMinutes: 45    // 45 dk
+      slaughterMinutes: 180,
+      cuttingMinutes: 90,
+      weighingMinutes: 45
     };
 
     let isAdmin = false;
@@ -429,7 +442,6 @@
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
     }
 
-    // 1-7 Hissedar Dizisini Güvenli Al (Eski virgüllü veriyle de uyumlu)
     function getSharesObj(item) {
       const result = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "" };
       if (!item) return result;
@@ -558,7 +570,6 @@
       renderAll();
     }
 
-    // Hissedarları Anlık Görüntüleme Penceresi
     function openShareholdersModal(id) {
       activeShareholdersModalId = id;
       renderShareholdersModalContent();
@@ -661,13 +672,11 @@
         renderAll();
       });
 
-      // Yeni duyuruları anlık dinle ve sıraya al
       announcementsRef.limitToLast(10).on("child_added", (snapshot) => {
         const key = snapshot.key;
         const val = snapshot.val();
         if (!val || !val.text || seenAnnouncementKeys.has(key)) return;
         seenAnnouncementKeys.add(key);
-        // Sadece sayfa açıldıktan sonra gelen yeni duyuruları oynat
         if (val.ts && val.ts >= pageLoadedAt - 2000) {
           enqueueTicker(val.text);
         }
@@ -690,8 +699,8 @@
       const dot = document.getElementById("connDot");
       const text = document.getElementById("connText");
       dot.className = online
-        ? "w-3 h-3 rounded-full bg-emerald-400 pulse-dot"
-        : "w-3 h-3 rounded-full bg-rose-500";
+        ? "w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"
+        : "w-2.5 h-2.5 rounded-full bg-rose-500";
       text.textContent = message;
     }
 
@@ -716,12 +725,11 @@
       alert("Aşama süreleri kaydedildi ve tüm cihazlarda güncellendi.");
     }
 
-    // Yönetici Girişi
     function toggleAdminMode() {
       if (isAdmin) {
         isAdmin = false;
-        document.getElementById("btnAdminToggle").textContent = "🔒 Yönetici Girişi";
-        document.getElementById("btnAdminToggle").className = "px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-100 transition";
+        document.getElementById("btnAdminToggle").textContent = "🔒 Yönetici";
+        document.getElementById("btnAdminToggle").className = "px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-100 transition";
         ["btnReset", "btnScheduleToggle", "btnShareholdersToggle", "schedulePanel", "shareholdersPanel"].forEach(id => {
           document.getElementById(id).classList.add("hidden");
         });
@@ -732,8 +740,8 @@
       const pin = prompt("Yönetici PIN kodunu girin (Varsayılan: 1234):");
       if (pin === ADMIN_PIN) {
         isAdmin = true;
-        document.getElementById("btnAdminToggle").textContent = "🔓 Yönetici Modu Açık";
-        document.getElementById("btnAdminToggle").className = "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 transition";
+        document.getElementById("btnAdminToggle").textContent = "🔓 Yönetici Açık";
+        document.getElementById("btnAdminToggle").className = "px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 transition";
         ["btnReset", "btnScheduleToggle", "btnShareholdersToggle"].forEach(id => {
           document.getElementById(id).classList.remove("hidden");
         });
@@ -826,7 +834,6 @@
       saveState();
     }
 
-    // Yardımcı Fonksiyonlar
     function getItemsByLocation(loc) {
       return Object.values(state.items || {})
         .filter(item => item && item.location === loc)
@@ -841,7 +848,6 @@
       return SLAUGHTER_SLOTS.find(slot => !isSlotOccupied(slot)) || null;
     }
 
-    // Yönetici Kesim Yeri Seçme Penceresi
     function openSlaughterPicker(kurbanId) {
       if (!isAdmin) return;
       pendingSlaughterKurbanId = kurbanId;
@@ -998,18 +1004,18 @@
 
     function getBlinkingStageBadge(stage) {
       if (stage === "Kesildi") {
-        return `<div class="blink-status inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-red-500 bg-red-600/30 text-red-200 font-black text-xs tracking-wide uppercase">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> KESİLDİ
+        return `<div class="blink-status inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border-2 border-red-500 bg-red-600/30 text-red-200 font-black text-[11px] tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span> KESİLDİ
         </div>`;
       }
       if (stage === "Kafa / Deri / İşkembe") {
-        return `<div class="blink-status inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-yellow-400 bg-yellow-500/30 text-yellow-200 font-black text-xs tracking-wide uppercase">
-          <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> KAFA / DERİ / İŞKEMBE
+        return `<div class="blink-status inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border-2 border-yellow-400 bg-yellow-500/30 text-yellow-200 font-black text-[11px] tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-yellow-400"></span> KAFA / DERİ / İŞKEMBE
         </div>`;
       }
       if (stage === "Parçalamaya Hazır") {
-        return `<div class="blink-status inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-green-400 bg-green-600/30 text-green-200 font-black text-xs tracking-wide uppercase">
-          <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span> PARÇALAMAYA HAZIR
+        return `<div class="blink-status inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border-2 border-green-400 bg-green-600/30 text-green-200 font-black text-[11px] tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-green-400"></span> PARÇALAMAYA HAZIR
         </div>`;
       }
       return "";
@@ -1039,29 +1045,29 @@
       }
       if (["cut1", "cut2"].includes(item.location)) {
         if (isSlotOccupied("weighA")) {
-          return `<div class="blink-status inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-orange-400 bg-orange-500/30 text-orange-200 font-black text-xs uppercase">
-            <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> TARTIM DOLU / BEKLEMEDE
+          return `<div class="blink-status inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-orange-400 bg-orange-500/30 text-orange-200 font-black text-[11px] uppercase">
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span> TARTIM DOLU / BEKLEMEDE
           </div>`;
         }
-        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">Parçalanıyor</span>`;
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">Parçalanıyor</span>`;
       }
       if (["cut3", "cut4"].includes(item.location)) {
         if (isSlotOccupied("weighB")) {
-          return `<div class="blink-status inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-orange-400 bg-orange-500/30 text-orange-200 font-black text-xs uppercase">
-            <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> TARTIM DOLU / BEKLEMEDE
+          return `<div class="blink-status inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-orange-400 bg-orange-500/30 text-orange-200 font-black text-[11px] uppercase">
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span> TARTIM DOLU / BEKLEMEDE
           </div>`;
         }
-        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">Parçalanıyor</span>`;
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">Parçalanıyor</span>`;
       }
       if (["weighA", "weighB"].includes(item.location)) {
-        return `<div class="blink-status glow-bright-green inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-lime-300 bg-lime-400/30 text-lime-100 font-black text-xs uppercase">
-          <span class="w-2.5 h-2.5 rounded-full bg-lime-300"></span> TARTIMDA
+        return `<div class="blink-status glow-bright-green inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-lime-300 bg-lime-400/30 text-lime-100 font-black text-[11px] uppercase">
+          <span class="w-2 h-2 rounded-full bg-lime-300"></span> TARTIMDA
         </div>`;
       }
       if (item.location === "done") {
-        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400">✓ Teslim Edildi</span>`;
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400">✓ Teslim Edildi</span>`;
       }
-      return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">Sırada Bekliyor</span>`;
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">Sırada Bekliyor</span>`;
     }
 
     // Ekranı Çiz
@@ -1090,7 +1096,7 @@
         btnClear.classList.add("hidden");
       }
 
-      // 1. Kesim Alanı (Sabit 5 Sıra)
+      // 1. Kesim Alanı (Sağa doğru 5 sıra)
       let occupiedSlaughterCount = 0;
       const slaughterGrid = document.getElementById("slaughterGrid");
       slaughterGrid.innerHTML = "";
@@ -1101,15 +1107,15 @@
         const card = document.createElement("div");
 
         if (!item) {
-          card.className = "rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-4 flex flex-col items-center justify-center min-h-[160px] text-slate-500 text-sm gap-1";
+          card.className = "shrink-0 w-[235px] sm:w-[250px] lg:w-auto snap-start rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-4 flex flex-col items-center justify-center min-h-[145px] text-slate-500 text-sm gap-1";
           card.innerHTML = `
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kesim Yeri ${slotNo}</span>
-            <span class="text-xs text-slate-600">Boş — Yeni Kurban Bekliyor</span>
+            <span class="text-xs text-slate-600">Boş — Bekliyor</span>
           `;
         } else {
           occupiedSlaughterCount++;
           const isHighlight = highlightId === item.id;
-          card.className = `rounded-xl border p-3 flex flex-col justify-between gap-3 ${
+          card.className = `shrink-0 w-[235px] sm:w-[250px] lg:w-auto snap-start rounded-xl border p-3 flex flex-col justify-between gap-3 ${
             isHighlight ? "border-emerald-400 bg-emerald-950/40 ring-2 ring-emerald-500/40" : "border-amber-500/40 bg-slate-900"
           }`;
 
@@ -1154,13 +1160,13 @@
           }
 
           card.innerHTML = `
-            <div class="space-y-2.5">
+            <div class="space-y-2">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-slate-400 uppercase">Kesim Yeri ${slotNo}</span>
                 <span class="text-[11px] text-emerald-400 font-semibold">Teslim: ${item.estDelivery || "--:--"}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <div class="text-lg font-black text-amber-400 leading-snug">${kurbanTitle(item.id)}</div>
+                <div class="text-base font-black text-amber-400 leading-snug">${kurbanTitle(item.id)}</div>
                 <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
                   class="shrink-0 px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-[11px] font-bold transition">
                   👥
@@ -1176,13 +1182,13 @@
 
       document.getElementById("slaughterCount").textContent = `(${occupiedSlaughterCount} / 5 Dolu)`;
 
-      // 2. Parçalama ve Tartım Slotları
-      renderCutSlot("slot-cut1", "cut1", "Parçalama 1", "A", "weighA", highlightId);
-      renderCutSlot("slot-cut2", "cut2", "Parçalama 2", "A", "weighA", highlightId);
-      renderWeighSlot("slot-weighA", "weighA", "A Hattı Ortak Tartım & Teslim", "A", highlightId);
+      // 2. Parçalama (Sağa doğru 4 sıra) ve Tartım (Sağa doğru 2 sıra)
+      renderCutSlot("slot-cut1", "cut1", "A Hattı — Parçalama 1", "A", "weighA", highlightId);
+      renderCutSlot("slot-cut2", "cut2", "A Hattı — Parçalama 2", "A", "weighA", highlightId);
+      renderCutSlot("slot-cut3", "cut3", "B Hattı — Parçalama 3", "B", "weighB", highlightId);
+      renderCutSlot("slot-cut4", "cut4", "B Hattı — Parçalama 4", "B", "weighB", highlightId);
 
-      renderCutSlot("slot-cut3", "cut3", "Parçalama 3", "B", "weighB", highlightId);
-      renderCutSlot("slot-cut4", "cut4", "Parçalama 4", "B", "weighB", highlightId);
+      renderWeighSlot("slot-weighA", "weighA", "A Hattı Ortak Tartım & Teslim", "A", highlightId);
       renderWeighSlot("slot-weighB", "weighB", "B Hattı Ortak Tartım & Teslim", "B", highlightId);
 
       // 3. Bekleyenler
@@ -1254,11 +1260,13 @@
     function renderCutSlot(containerId, loc, title, line, targetWeigh, highlightId) {
       const container = document.getElementById(containerId);
       const item = getItemsByLocation(loc)[0];
+      const emptyBorder = line === "A" ? "border-blue-900/70" : "border-purple-900/70";
+      const titleClass = line === "A" ? "text-blue-400" : "text-purple-400";
 
       if (!item) {
         container.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-700 bg-slate-950/40 p-4 min-h-[125px] flex flex-col items-center justify-center">
-            <div class="text-xs font-semibold text-slate-400">${title}</div>
+          <div class="rounded-xl border border-dashed ${emptyBorder} bg-slate-900/40 p-4 min-h-[120px] flex flex-col items-center justify-center text-center">
+            <div class="text-xs font-bold ${titleClass}">${title}</div>
             <div class="text-xs text-slate-600 mt-1">Boş</div>
           </div>
         `;
@@ -1267,8 +1275,7 @@
 
       const isHighlight = highlightId === item.id;
       const weighBusy = isSlotOccupied(targetWeigh);
-      const borderClass = line === "A" ? "border-blue-500/50 bg-slate-950" : "border-purple-500/50 bg-slate-950";
-      const titleClass = line === "A" ? "text-blue-400" : "text-purple-400";
+      const borderClass = line === "A" ? "border-blue-500/50 bg-slate-900" : "border-purple-500/50 bg-slate-900";
       const badgeClass = line === "A" ? "bg-blue-500/20 text-blue-300" : "bg-purple-500/20 text-purple-300";
 
       const statusBadge = weighBusy
@@ -1294,21 +1301,21 @@
       ` : "";
 
       container.innerHTML = `
-        <div class="rounded-xl border p-3.5 space-y-2 ${
+        <div class="rounded-xl border p-3.5 space-y-2 h-full ${
           isHighlight
             ? "border-emerald-400 bg-emerald-950/40 ring-2 ring-emerald-500/40"
             : borderClass
         }">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold ${titleClass}">${title}</span>
-            <span class="text-[11px] text-emerald-400 font-semibold">Teslim: ${item.estDelivery || "--:--"}</span>
+            <span class="text-[11px] font-bold ${titleClass}">${title}</span>
+            <span class="text-[11px] text-emerald-400 font-semibold">${item.estDelivery || "--:--"}</span>
           </div>
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-lg font-black text-white leading-snug">${kurbanTitle(item.id)}</div>
+              <div class="text-base font-black text-white leading-snug">${kurbanTitle(item.id)}</div>
               <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
                 class="shrink-0 px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-[11px] font-bold transition">
-                👥 Hissedarlar
+                👥
               </button>
             </div>
             <div>${statusBadge}</div>
@@ -1324,8 +1331,8 @@
 
       if (!item) {
         container.innerHTML = `
-          <div class="rounded-xl border border-dashed border-emerald-800/60 bg-slate-950/40 p-4 min-h-[100px] flex flex-col items-center justify-center">
-            <div class="text-xs font-semibold text-emerald-500/80">⚖️ ${title}</div>
+          <div class="rounded-xl border border-dashed border-emerald-800/60 bg-slate-900/40 p-4 min-h-[105px] flex flex-col items-center justify-center text-center">
+            <div class="text-xs font-bold text-emerald-500/80">⚖️ ${title}</div>
             <div class="text-xs text-slate-600 mt-1">Boş — Bekliyor</div>
           </div>
         `;
@@ -1347,22 +1354,22 @@
       ` : "";
 
       container.innerHTML = `
-        <div class="rounded-xl border-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+        <div class="rounded-xl border-2 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 h-full ${
           isHighlight
             ? "border-lime-300 bg-emerald-900/50 ring-2 ring-lime-400"
             : "border-lime-400/70 bg-emerald-950/40"
         }">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-lime-300">⚖️ ${title}</span>
+              <span class="text-xs font-bold text-lime-300">⚖️ ${title}</span>
               <span class="blink-status glow-bright-green inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border border-lime-300 bg-lime-400/30 text-lime-100 font-black text-[11px] uppercase">
                 <span class="w-2 h-2 rounded-full bg-lime-300"></span> TARTIMDA
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div class="text-xl font-black text-white">${kurbanTitle(item.id)}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-lg sm:text-xl font-black text-white">${kurbanTitle(item.id)}</div>
               <button onclick="openShareholdersModal(${item.id})" title="Hissedarları Gör"
-                class="px-2.5 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-xs font-bold transition">
+                class="px-2 py-0.5 rounded-lg bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-600/60 text-cyan-200 text-xs font-bold transition">
                 👥 Hissedarlar
               </button>
             </div>
