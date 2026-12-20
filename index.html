@@ -42,9 +42,20 @@
     .side-ribbon-right {
       writing-mode: vertical-rl;
     }
+    /* Kuyruklu Canlı Alt Yazı Animasyonu */
+    @keyframes tickerSlide {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-animate {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tickerSlide 11s linear 1 forwards;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-14 relative">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 relative">
 
   <!-- SOL ALTIN KENAR ŞERİDİ (Geniş Ekranlar) -->
   <aside class="hidden 2xl:flex fixed left-0 top-0 bottom-0 w-10 z-20 flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-amber-950/25 to-slate-950 border-r border-amber-500/30 select-none pointer-events-none">
@@ -91,7 +102,7 @@
           ⏱️ Saat & Süreler
         </button>
         <button id="btnShareholdersToggle" onclick="togglePanel('shareholdersPanel')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-600 border border-cyan-500 text-white transition">
-          👥 Hissedarlar
+          👥 Hissedarlar (1-7)
         </button>
         <button id="btnAdminToggle" onclick="toggleAdminMode()" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-100 transition">
           🔒 Yönetici Girişi
@@ -110,7 +121,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-amber-200">Kurbanını Seç & Takip Et</h2>
-          <p class="text-xs text-slate-400">Numaranı seçtiğinde durumun, hissedarların ve tahmini saatlerin en üstte sabit kalır</p>
+          <p class="text-xs text-slate-400">Numaranı seçtiğinde durumun, 1–7 hissedar listen ve tahmini saatlerin en üstte sabit kalır</p>
         </div>
         <div class="flex items-center gap-2">
           <select id="myKurbanSelect" onchange="selectMyKurban(this.value)"
@@ -145,10 +156,10 @@
           </div>
         </div>
 
-        <!-- Hissedar Listesi -->
+        <!-- 1-7 Hissedar Listesi -->
         <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800">
-          <div class="text-xs text-slate-400 mb-1.5 font-semibold">👥 Hissedarlar</div>
-          <div id="myKurbanShareholders" class="flex flex-wrap gap-1.5 text-xs text-slate-200"></div>
+          <div class="text-xs text-slate-400 mb-2 font-semibold">👥 Hissedar Listesi (1–7)</div>
+          <div id="myKurbanShareholders" class="space-y-1.5 text-xs text-slate-200"></div>
         </div>
       </div>
     </section>
@@ -195,14 +206,20 @@
       </div>
     </section>
 
-    <!-- YÖNETİCİ: HİSSEDAR YÖNETİM PANELİ -->
+    <!-- YÖNETİCİ: HİSSEDAR YÖNETİM PANELİ (1-7) -->
     <section id="shareholdersPanel" class="hidden bg-cyan-950/30 border border-cyan-500/50 rounded-2xl p-4 space-y-4">
       <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2">
-        <h2 class="text-base font-bold text-cyan-300">👥 Canlı Hissedar Yönetimi (1–20)</h2>
+        <h2 class="text-base font-bold text-cyan-300">👥 Canlı Hissedar Yönetimi (1'den 7'ye Liste)</h2>
         <button onclick="togglePanel('shareholdersPanel')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Kapat</button>
       </div>
-      <p class="text-xs text-slate-400">Hissedar isimlerini virgül (,) ile ayırarak yazabilirsin. Örn: <em>Ahmet Yılmaz, Mehmet Kaya, Ali Demir</em>. Yazıp çıktığında anında online güncellenir.</p>
-      <div id="shareholdersEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="text-xs text-slate-300 font-semibold">Düzenlenecek Kurban:</label>
+        <select id="adminShareKurbanSelect" onchange="renderShareholdersEditor()"
+          class="px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/50 text-white font-bold text-sm focus:outline-none">
+        </select>
+        <span class="text-xs text-slate-400">Hangi hisseye isim yazarsan o isimler anında online listelenir.</span>
+      </div>
+      <div id="shareholdersEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
     <!-- 1. BÖLÜM: KESİM ALANI (SABİT 5 YER) -->
@@ -290,6 +307,18 @@
     </div>
   </footer>
 
+  <!-- CANLI KUYRUKLU ALT YAZI DUYURU BANDI -->
+  <div id="liveTickerBar" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t-2 border-amber-400 shadow-[0_-6px_25px_rgba(245,158,11,0.28)]">
+    <div class="flex items-center h-11 overflow-hidden">
+      <div class="shrink-0 h-full px-3 sm:px-4 bg-amber-500 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 z-10">
+        <span class="w-2 h-2 rounded-full bg-red-600 pulse-dot"></span>
+        <span>CANLI DUYURU</span>
+        <span id="tickerQueueBadge" class="hidden px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 text-[10px]"></span>
+      </div>
+      <div id="tickerTrack" class="flex-1 overflow-hidden relative h-full flex items-center"></div>
+    </div>
+  </div>
+
   <!-- KESİM YERİ SEÇME MODALI (Yönetici) -->
   <div id="slaughterPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -308,18 +337,18 @@
     </div>
   </div>
 
-  <!-- HİSSEDARLARI ANLIK GÖRÜNTÜLEME MODALI (Herkes) -->
+  <!-- HİSSEDARLARI ANLIK GÖRÜNTÜLEME MODALI (Herkes — 1'den 7'ye Liste) -->
   <div id="shareholdersViewModal" onclick="if(event.target===this) closeShareholdersModal()" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
-          <div class="text-xs text-cyan-400 font-bold uppercase tracking-wider">👥 Hissedar Listesi (Canlı)</div>
+          <div class="text-xs text-cyan-400 font-bold uppercase tracking-wider">👥 Hissedar Listesi (1–7)</div>
           <h3 id="shModalTitle" class="text-lg font-black text-white">1 Numaralı Kurban</h3>
         </div>
         <button onclick="closeShareholdersModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div id="shModalStatus" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2"></div>
-      <div id="shModalList" class="flex flex-wrap gap-2"></div>
+      <div id="shModalList" class="space-y-1.5"></div>
       <button onclick="closeShareholdersModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
         Kapat
       </button>
@@ -359,9 +388,16 @@
 
     let isAdmin = false;
     let dbRef = null;
+    let announcementsRef = null;
     let selectedKurbanId = parseInt(localStorage.getItem(MY_KURBAN_KEY) || "", 10) || null;
     let pendingSlaughterKurbanId = null;
     let activeShareholdersModalId = null;
+
+    // Kuyruklu Alt Yazı Değişkenleri
+    const pageLoadedAt = Date.now();
+    const tickerQueue = [];
+    let isTickerPlaying = false;
+    const seenAnnouncementKeys = new Set();
 
     function kurbanTitle(id) {
       return `${id} Numaralı Kurban`;
@@ -393,14 +429,118 @@
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
     }
 
-    // Select kutusunu 1-20 doldur
-    (function initSelect() {
+    // 1-7 Hissedar Dizisini Güvenli Al (Eski virgüllü veriyle de uyumlu)
+    function getSharesObj(item) {
+      const result = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "" };
+      if (!item) return result;
+      if (item.shares && typeof item.shares === "object") {
+        for (let i = 1; i <= 7; i++) {
+          result[i] = String(item.shares[i] || "").trim();
+        }
+        return result;
+      }
+      if (item.shareholders && typeof item.shareholders === "string") {
+        const parts = item.shareholders.split(",").map(s => s.trim()).filter(Boolean);
+        parts.slice(0, 7).forEach((name, idx) => {
+          result[idx + 1] = name;
+        });
+      }
+      return result;
+    }
+
+    function renderSharesListHtml(item) {
+      const shares = getSharesObj(item);
+      const filled = [];
+      for (let i = 1; i <= 7; i++) {
+        if (shares[i]) {
+          filled.push({ no: i, name: shares[i] });
+        }
+      }
+      if (filled.length === 0) {
+        return `<div class="text-xs text-slate-400 py-1">Henüz hissedar ismi girilmedi.</div>`;
+      }
+      return filled.map(entry => `
+        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-700/50 text-cyan-100">
+          <span class="w-6 h-6 shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-black text-xs flex items-center justify-center">${entry.no}</span>
+          <span class="text-sm font-semibold">${escapeHtml(entry.name)}</span>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // KUYRUKLU ALT YAZI DUYURU SİSTEMİ
+    // =========================================================================
+    function publishAnnouncement(text) {
+      if (!announcementsRef || !text) return;
+      announcementsRef.push({
+        text: text,
+        ts: Date.now()
+      }).catch(err => console.error("Duyuru gönderilemedi:", err));
+    }
+
+    function enqueueTicker(text) {
+      if (!text) return;
+      tickerQueue.push(text);
+      updateTickerQueueBadge();
+      if (!isTickerPlaying) {
+        playNextTicker();
+      }
+    }
+
+    function updateTickerQueueBadge() {
+      const badge = document.getElementById("tickerQueueBadge");
+      if (tickerQueue.length > 0) {
+        badge.textContent = `+${tickerQueue.length} sırada`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function playNextTicker() {
+      const bar = document.getElementById("liveTickerBar");
+      const track = document.getElementById("tickerTrack");
+
+      if (tickerQueue.length === 0) {
+        isTickerPlaying = false;
+        track.innerHTML = "";
+        bar.classList.add("hidden");
+        updateTickerQueueBadge();
+        return;
+      }
+
+      isTickerPlaying = true;
+      const nextMsg = tickerQueue.shift();
+      updateTickerQueueBadge();
+
+      bar.classList.remove("hidden");
+      track.innerHTML = "";
+
+      const span = document.createElement("span");
+      span.className = "ticker-animate text-sm sm:text-base font-black text-amber-200 tracking-wide px-4";
+      span.textContent = `✦ ${nextMsg} ✦`;
+
+      span.addEventListener("animationend", () => {
+        playNextTicker();
+      }, { once: true });
+
+      track.appendChild(span);
+    }
+
+    // Select kutularını 1-20 doldur
+    (function initSelects() {
       const sel = document.getElementById("myKurbanSelect");
+      const adminSel = document.getElementById("adminShareKurbanSelect");
       for (let i = 1; i <= 20; i++) {
         const opt = document.createElement("option");
         opt.value = i;
         opt.textContent = kurbanTitle(i);
         sel.appendChild(opt);
+
+        const opt2 = document.createElement("option");
+        opt2.value = i;
+        opt2.textContent = kurbanTitle(i);
+        adminSel.appendChild(opt2);
       }
       if (selectedKurbanId) sel.value = selectedKurbanId;
     })();
@@ -440,18 +580,7 @@
         <div><strong>Durum:</strong> ${escapeHtml(getLocationLabel(item))}</div>
         <div class="mt-0.5 text-emerald-400"><strong>Tahmini Teslimat:</strong> ${escapeHtml(item.estDelivery || "Hesaplanmadı")}</div>
       `;
-
-      const listEl = document.getElementById("shModalList");
-      const names = (item.shareholders || "").split(",").map(s => s.trim()).filter(Boolean);
-      if (names.length === 0) {
-        listEl.innerHTML = `<div class="text-sm text-slate-400 py-2">Bu kurban için henüz hissedar ismi girilmedi.</div>`;
-      } else {
-        listEl.innerHTML = names.map((n, idx) => `
-          <div class="px-3 py-1.5 rounded-xl bg-cyan-950/70 border border-cyan-600/50 text-cyan-100 text-sm font-semibold">
-            ${idx + 1}. ${escapeHtml(n)}
-          </div>
-        `).join("");
-      }
+      document.getElementById("shModalList").innerHTML = renderSharesListHtml(item);
     }
 
     function createInitialState() {
@@ -463,7 +592,7 @@
           stage: "",
           estSlaughter: "",
           estDelivery: "",
-          shareholders: "",
+          shares: { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "" },
           history: [],
           updatedAt: Date.now()
         };
@@ -492,7 +621,9 @@
       });
 
       Object.values(normalized.items).forEach(it => {
-        if (it && it.location === "slaughter") {
+        if (!it) return;
+        it.shares = getSharesObj(it);
+        if (it.location === "slaughter") {
           const free = SLAUGHTER_SLOTS.find(s => !usedSlots.has(s));
           if (free) {
             it.location = free;
@@ -511,6 +642,7 @@
       firebase.initializeApp(FIREBASE_CONFIG);
       const db = firebase.database();
       dbRef = db.ref("kurban_takip_v1");
+      announcementsRef = db.ref("kurban_takip_announcements_v1");
 
       dbRef.on("value", (snapshot) => {
         const val = snapshot.val();
@@ -527,6 +659,18 @@
         console.error("Firebase okuma hatası:", error);
         setConnStatus(false, "Bağlantı/İzin Hatası (Firebase Rules kontrol edin)");
         renderAll();
+      });
+
+      // Yeni duyuruları anlık dinle ve sıraya al
+      announcementsRef.limitToLast(10).on("child_added", (snapshot) => {
+        const key = snapshot.key;
+        const val = snapshot.val();
+        if (!val || !val.text || seenAnnouncementKeys.has(key)) return;
+        seenAnnouncementKeys.add(key);
+        // Sadece sayfa açıldıktan sonra gelen yeni duyuruları oynat
+        if (val.ts && val.ts >= pageLoadedAt - 2000) {
+          enqueueTicker(val.text);
+        }
       });
     } catch (e) {
       console.error("Firebase başlatma hatası:", e);
@@ -619,11 +763,12 @@
       saveState();
     }
 
-    function updateShareholders(id, val) {
+    function updateShareName(kurbanId, shareNo, val) {
       if (!isAdmin) return;
-      const item = state.items["k" + id];
+      const item = state.items["k" + kurbanId];
       if (!item) return;
-      item.shareholders = val.trim();
+      item.shares = getSharesObj(item);
+      item.shares[shareNo] = val.trim();
       saveState();
     }
 
@@ -648,20 +793,22 @@
     }
 
     function renderShareholdersEditor() {
+      const kurbanId = parseInt(document.getElementById("adminShareKurbanSelect").value, 10) || 1;
+      const item = state.items["k" + kurbanId];
+      const shares = getSharesObj(item);
       const grid = document.getElementById("shareholdersEditorGrid");
       grid.innerHTML = "";
-      for (let i = 1; i <= 20; i++) {
-        const item = state.items["k" + i];
-        if (!item) continue;
-        const card = document.createElement("div");
-        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-2.5 space-y-1.5";
-        card.innerHTML = `
-          <label class="block text-xs font-black text-cyan-300">${kurbanTitle(i)} Hissedarları</label>
-          <textarea rows="2" placeholder="Örn: Ahmet, Mehmet, Ali..."
-            onchange="updateShareholders(${i}, this.value)"
-            class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-cyan-500">${escapeHtml(item.shareholders || "")}</textarea>
+
+      for (let h = 1; h <= 7; h++) {
+        const box = document.createElement("div");
+        box.className = "bg-slate-900 border border-slate-800 rounded-xl p-2.5 space-y-1";
+        box.innerHTML = `
+          <label class="block text-xs font-bold text-cyan-300">${h}. Hisse</label>
+          <input type="text" value="${escapeHtml(shares[h] || "")}" placeholder="İsim Soyisim..."
+            onchange="updateShareName(${kurbanId}, ${h}, this.value)"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-cyan-500" />
         `;
-        grid.appendChild(card);
+        grid.appendChild(box);
       }
     }
 
@@ -757,20 +904,33 @@
       });
 
       const s = state.settings || DEFAULT_SETTINGS;
+      let announcement = "";
 
       if (SLAUGHTER_SLOTS.includes(targetLoc)) {
+        const slotNo = targetLoc.replace("slaughter", "");
         item.estSlaughter = formatHHMM(new Date());
         item.estDelivery = addMinutesToNow(s.slaughterMinutes);
         item.stage = stage || SLAUGHTER_STAGES[0];
+        announcement = `${kurbanTitle(id)} — Kesim Yeri ${slotNo}'e alındı (KESİLDİ)`;
       } else if (["cut1", "cut2", "cut3", "cut4"].includes(targetLoc)) {
+        const cutMap = {
+          cut1: "A Hattı Parçalama 1'e alındı",
+          cut2: "A Hattı Parçalama 2'ye alındı",
+          cut3: "B Hattı Parçalama 3'e alındı",
+          cut4: "B Hattı Parçalama 4'e alındı"
+        };
         item.estDelivery = addMinutesToNow(s.cuttingMinutes);
         item.stage = "";
+        announcement = `${kurbanTitle(id)} — ${cutMap[targetLoc]}`;
       } else if (["weighA", "weighB"].includes(targetLoc)) {
+        const lineName = targetLoc === "weighA" ? "A Hattı Tartıma geçti" : "B Hattı Tartıma geçti";
         item.estDelivery = addMinutesToNow(s.weighingMinutes);
         item.stage = "";
+        announcement = `${kurbanTitle(id)} — ${lineName}`;
       } else if (targetLoc === "done") {
         item.estDelivery = `Teslim (${formatHHMM(new Date())})`;
         item.stage = "";
+        announcement = `${kurbanTitle(id)} — Tartıldı ve Teslim Edildi`;
       } else {
         item.stage = "";
       }
@@ -778,6 +938,10 @@
       item.location = targetLoc;
       item.updatedAt = Date.now();
       saveState();
+
+      if (announcement) {
+        publishAnnouncement(announcement);
+      }
     }
 
     function undoStep(id) {
@@ -828,6 +992,8 @@
       }
       item.updatedAt = Date.now();
       saveState();
+
+      publishAnnouncement(`${kurbanTitle(id)} — ${newStage.toUpperCase()}`);
     }
 
     function getBlinkingStageBadge(stage) {
@@ -902,7 +1068,6 @@
     function renderAll() {
       const highlightId = selectedKurbanId;
 
-      // Açık hissedar modalı varsa canlı güncelle
       if (activeShareholdersModalId) {
         renderShareholdersModalContent();
       }
@@ -919,14 +1084,7 @@
         document.getElementById("myKurbanLiveBadge").innerHTML = getLiveBadgeForItem(myItem);
         document.getElementById("myKurbanEstSlaughter").textContent = myItem.estSlaughter || "Planlanmadı";
         document.getElementById("myKurbanEstDelivery").textContent = myItem.estDelivery || "Hesaplanmadı";
-
-        const shBox = document.getElementById("myKurbanShareholders");
-        const names = (myItem.shareholders || "").split(",").map(s => s.trim()).filter(Boolean);
-        if (names.length === 0) {
-          shBox.innerHTML = `<span class="text-slate-500">Hissedar ismi henüz girilmedi.</span>`;
-        } else {
-          shBox.innerHTML = names.map(n => `<span class="px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-700/60 text-cyan-200 font-semibold">${escapeHtml(n)}</span>`).join("");
-        }
+        document.getElementById("myKurbanShareholders").innerHTML = renderSharesListHtml(myItem);
       } else {
         myCard.classList.add("hidden");
         btnClear.classList.add("hidden");
